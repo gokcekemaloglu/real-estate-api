@@ -5,23 +5,24 @@ const router = require("express").Router()
 /* ----------------------------------- */
 // routes/user
 const user = require("../controllers/user")
+const {isAdmin, isSelfOrAdmin, isSelf} = require("../middlewares/permissions")
 
 router.route("/")
-    .get(user.list)
-    .post(user.create)
+    .get(isAdmin, user.list)
+    .post(isAdmin, user.create)
 
 router.route("/:id/status")
-    .patch(user.changeUserStatus)
+    .patch(isAdmin, user.changeUserStatus)
 router.route("/:id/updateMe")
-    .patch(user.updateMe)
+    .patch(isSelf, user.updateMe)
 router.route("/:id/changeMyPassword")
-    .patch(user.changeMyPassword);
+    .patch(isSelf, user.changeMyPassword);
 
 router.route("/:id")
-    .get(user.read)
-    .put(user.update)
-    .patch(user.update)
-    .delete(user.delete)
+    .get(isSelfOrAdmin, user.read)
+    .put(isAdmin, user.update)
+    .patch(isAdmin, user.update)
+    .delete(isSelfOrAdmin, user.delete)
 /* ----------------------------------- */
 
 module.exports = router

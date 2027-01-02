@@ -4,6 +4,9 @@ const router = require("express").Router()
 
 const token = require("../controllers/token")
 
+const { isAdmin } = require("../middlewares/permissions")
+router.use(isAdmin) // every token route is admin-only
+
 router.route("/")
     .get(token.list)
     .post(token.create)

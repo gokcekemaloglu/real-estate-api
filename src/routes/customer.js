@@ -23,5 +23,4 @@ router.route("/:id")
     .delete(customer.delete)
 /* ----------------------------------- */
 
-
 module.exports = router
