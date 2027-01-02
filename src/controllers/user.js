@@ -11,13 +11,13 @@ const CustomError = require("../errors/customErrors");
 /* ------------------------------------------------- *
 User Model requirements
 {
-  "userName": "admin",
-  "password": "aA?123456",
-  "email": "admin@site.com",
-  "firstName": "admin",
-  "lastName": "admin",
+  "userName": "username",
+  "password": "*****",
+  "email": "***@***.com",
+  "firstName": "name here",
+  "lastName": "surname here",
   "isActive": true,
-  "isAdmin": true
+  "isAdmin": false
 }
 /* ------------------------------------------------- */
 

@@ -33,7 +33,11 @@ module.exports = {
     if (!req.user?.isAdmin) {
       customFilter = {isActive: true}
     }
-    const data = await res.getModelList(Property, customFilter, ["ownerId", "favoriteCount"]);
+    // Only admins get the owner's details
+    const populate = req.user?.isAdmin ? ["ownerId", "favoriteCount"] : ["favoriteCount"];
+    const data = await res.getModelList(Property, customFilter, populate);
+    // Hide the owner's id from everyone else
+    if (!req.user?.isAdmin) data.forEach((item) => { item.ownerId = undefined });
     const details = await res.getModelListDetails(Property, customFilter);
     // console.log(req);
     // console.log(res);
@@ -102,11 +106,15 @@ module.exports = {
       { _id: id }, 
       {$inc: { viewsCount: 1 }}, 
       { returnDocument: "after" }
-    ).populate("ownerId").populate("favoriteCount");
+    ).populate("favoriteCount");
     if (!data) {
       throw new CustomError("Property not found", 404);
     }
     // console.log("data-->", data);
+    
+    // Only admins get the owner's details
+    if (req.user?.isAdmin) await data.populate("ownerId");
+    else data.ownerId = undefined;
     
     res.status(200).send({
       error: false,
