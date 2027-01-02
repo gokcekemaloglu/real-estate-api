@@ -34,10 +34,23 @@ module.exports = {
     }
     const wantsAllFavorites = req.user?.isAdmin && req.query?.all === "true"
     const customFilter = wantsAllFavorites ? {} : { userId: req.user.id };
+
+    // Only admins get the owner's details
+    const propertyPopulate = { path: "propertyId" };
+    if (req.user.isAdmin) propertyPopulate.populate = { path: "ownerId" };
+    
     const data = await res.getModelList(Favorite, customFilter, [
       "userId",
-      { path: "propertyId", populate: { path: "ownerId" } },
+      propertyPopulate,
     ]);
+
+    // Hide the owner's id from everyone else
+    if (!req.user.isAdmin) {
+      data.forEach((favorite) => {
+        if (favorite.propertyId) favorite.propertyId.ownerId = undefined;
+      });
+    }
+
     const details = await res.getModelListDetails(Favorite, customFilter);
     // console.log(req);
     // console.log(res);
