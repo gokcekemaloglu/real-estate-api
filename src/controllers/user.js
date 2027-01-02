@@ -177,7 +177,7 @@ module.exports = {
     if (!mongoose.Types.ObjectId.isValid(id)) {
       throw new CustomError("Invalid ID format", 400);
     }
-    const {_id, password, userName, ...updatedData} = req.body
+    const {_id, password, userName, isAdmin, isActive, googleId, isEmailVerified, ...updatedData} = req.body
     // console.log(req.body);
     const data = await User.findOneAndUpdate({_id: id}, updatedData, {
       returnDocument: "after",
@@ -285,7 +285,6 @@ module.exports = {
     }
 
     const user = await User.findOne({ _id: req.user._id }).select("+password");
-    console.log("user", user);
 
     if (!user) {
       throw new CustomError("User not found");
@@ -304,6 +303,9 @@ module.exports = {
     user.password = newPassword;
 
     await user.save();
+
+    // Never send the password hash back to the client
+    user.password = undefined;
 
     res.status(201).send({
       error: false,
