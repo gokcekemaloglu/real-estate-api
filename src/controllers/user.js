@@ -284,7 +284,7 @@ module.exports = {
       throw new CustomError("Password Fields Required");
     }
 
-    const user = await User.findOne({ _id: req.user._id }).select("+password");
+    const user = await User.findOne({ _id: req.user.id }).select("+password");
 
     if (!user) {
       throw new CustomError("User not found");
